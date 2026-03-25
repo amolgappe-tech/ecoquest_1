@@ -1,218 +1,206 @@
-# EcoQuest Backend API
+# is-glob [![NPM version](https://img.shields.io/npm/v/is-glob.svg?style=flat)](https://www.npmjs.com/package/is-glob) [![NPM monthly downloads](https://img.shields.io/npm/dm/is-glob.svg?style=flat)](https://npmjs.org/package/is-glob) [![NPM total downloads](https://img.shields.io/npm/dt/is-glob.svg?style=flat)](https://npmjs.org/package/is-glob) [![Build Status](https://img.shields.io/github/workflow/status/micromatch/is-glob/dev)](https://github.com/micromatch/is-glob/actions)
 
-This is the backend API for the EcoQuest community wall feature, built with Node.js, Express.js, and MongoDB.
+> Returns `true` if the given string looks like a glob pattern or an extglob pattern. This makes it easy to create code that only uses external modules like node-glob when necessary, resulting in much faster code execution and initialization time, and a better user experience.
 
-## Features
+Please consider following this project's author, [Jon Schlinkert](https://github.com/jonschlinkert), and consider starring the project to show your :heart: and support.
 
-- 📸 Image upload with Multer
-- 💾 MongoDB database with Mongoose
-- 👍 Like/unlike posts
-- 💬 Comments system
-- 🗂️ Category filtering
-- 📄 Pagination
-- 🔒 File validation and security
+## Install
 
-## Setup Instructions
+Install with [npm](https://www.npmjs.com/):
 
-### Prerequisites
-
-- Node.js (v14 or higher)
-- MongoDB (local or MongoDB Atlas)
-
-### Installation
-
-1. Navigate to the backend directory:
-
-```bash
-cd backend
+```sh
+$ npm install --save is-glob
 ```
 
-2. Install dependencies:
+You might also be interested in [is-valid-glob](https://github.com/jonschlinkert/is-valid-glob) and [has-glob](https://github.com/jonschlinkert/has-glob).
 
-```bash
-npm install
+## Usage
+
+```js
+var isGlob = require('is-glob');
 ```
 
-3. Configure environment variables:
-   Create a `.env` file in the backend directory:
+### Default behavior
 
-```env
-PORT=3001
-MONGODB_URI=mongodb://localhost:27017/ecoquest
-JWT_SECRET=your_jwt_secret_key_here
-NODE_ENV=development
+**True**
+
+Patterns that have glob characters or regex patterns will return `true`:
+
+```js
+isGlob('!foo.js');
+isGlob('*.js');
+isGlob('**/abc.js');
+isGlob('abc/*.js');
+isGlob('abc/(aaa|bbb).js');
+isGlob('abc/[a-z].js');
+isGlob('abc/{a,b}.js');
+//=> true
 ```
 
-4. Start MongoDB (if using local installation):
+Extglobs
 
-```bash
-mongod
+```js
+isGlob('abc/@(a).js');
+isGlob('abc/!(a).js');
+isGlob('abc/+(a).js');
+isGlob('abc/*(a).js');
+isGlob('abc/?(a).js');
+//=> true
 ```
 
-5. Run the development server:
+**False**
 
-```bash
-npm run dev
+Escaped globs or extglobs return `false`:
+
+```js
+isGlob('abc/\\@(a).js');
+isGlob('abc/\\!(a).js');
+isGlob('abc/\\+(a).js');
+isGlob('abc/\\*(a).js');
+isGlob('abc/\\?(a).js');
+isGlob('\\!foo.js');
+isGlob('\\*.js');
+isGlob('\\*\\*/abc.js');
+isGlob('abc/\\*.js');
+isGlob('abc/\\(aaa|bbb).js');
+isGlob('abc/\\[a-z].js');
+isGlob('abc/\\{a,b}.js');
+//=> false
 ```
 
-The server will start on `http://localhost:3001`
+Patterns that do not have glob patterns return `false`:
 
-## API Endpoints
-
-### Posts
-
-#### GET /api/posts
-
-Get all posts with pagination and filtering
-
-- Query parameters:
-  - `page` (number): Page number (default: 1)
-  - `limit` (number): Posts per page (default: 10)
-  - `category` (string): Filter by category
-  - `sortBy` (string): Sort field (default: 'createdAt')
-  - `sortOrder` (string): 'asc' or 'desc' (default: 'desc')
-
-#### GET /api/posts/:id
-
-Get single post by ID
-
-#### POST /api/posts
-
-Create new post with image upload
-
-- Form data:
-  - `title` (string, required): Post title
-  - `description` (string, required): Post description
-  - `category` (string, required): Post category
-  - `author` (string, optional): Author name
-  - `image` (file, required): Image file
-
-#### PUT /api/posts/:id/like
-
-Toggle like on post
-
-- Body: `{ "userId": "user_id_or_ip" }`
-
-#### POST /api/posts/:id/comments
-
-Add comment to post
-
-- Body: `{ "text": "comment text", "author": "author name" }`
-
-#### DELETE /api/posts/:id
-
-Delete post by ID
-
-### Health Check
-
-#### GET /api/health
-
-Check if the server is running
-
-## Categories
-
-Supported post categories:
-
-- `tree-planting` (50 eco points)
-- `recycling` (30 eco points)
-- `energy-saving` (40 eco points)
-- `water-conservation` (35 eco points)
-- `other` (20 eco points)
-
-## File Upload
-
-- **Supported formats**: PNG, JPG, JPEG, GIF
-- **Max file size**: 5MB
-- **Storage**: Local filesystem in `/uploads` directory
-- **Naming**: Auto-generated unique filenames
-
-## Database Schema
-
-### Post Model
-
-```javascript
-{
-  title: String (required),
-  description: String (required),
-  category: String (required, enum),
-  author: String (default: 'Anonymous'),
-  image: {
-    filename: String,
-    path: String,
-    mimetype: String,
-    size: Number
-  },
-  likes: Number (default: 0),
-  likedBy: [String], // User IDs
-  comments: [{
-    author: String,
-    text: String,
-    createdAt: Date
-  }],
-  status: String (enum: pending/approved/rejected),
-  ecoPoints: Number,
-  createdAt: Date,
-  updatedAt: Date
-}
+```js
+isGlob('abc.js');
+isGlob('abc/def/ghi.js');
+isGlob('foo.js');
+isGlob('abc/@.js');
+isGlob('abc/+.js');
+isGlob('abc/?.js');
+isGlob();
+isGlob(null);
+//=> false
 ```
 
-## Error Handling
+Arrays are also `false` (If you want to check if an array has a glob pattern, use [has-glob](https://github.com/jonschlinkert/has-glob)):
 
-The API returns consistent error responses:
-
-```javascript
-{
-  "success": false,
-  "error": "Error message"
-}
+```js
+isGlob(['**/*.js']);
+isGlob(['foo.js']);
+//=> false
 ```
 
-## Success Responses
+### Option strict
 
-Successful responses follow this format:
+When `options.strict === false` the behavior is less strict in determining if a pattern is a glob. Meaning that
+some patterns that would return `false` may return `true`. This is done so that matching libraries like [micromatch](https://github.com/micromatch/micromatch) have a chance at determining if the pattern is a glob or not.
 
-```javascript
-{
-  "success": true,
-  "message": "Success message",
-  "data": { /* response data */ }
-}
+**True**
+
+Patterns that have glob characters or regex patterns will return `true`:
+
+```js
+isGlob('!foo.js', {strict: false});
+isGlob('*.js', {strict: false});
+isGlob('**/abc.js', {strict: false});
+isGlob('abc/*.js', {strict: false});
+isGlob('abc/(aaa|bbb).js', {strict: false});
+isGlob('abc/[a-z].js', {strict: false});
+isGlob('abc/{a,b}.js', {strict: false});
+//=> true
 ```
 
-## Development
+Extglobs
 
-### Scripts
-
-- `npm start`: Start production server
-- `npm run dev`: Start development server with nodemon
-
-### Testing the API
-
-You can test the API endpoints using tools like:
-
-- Postman
-- cURL
-- Thunder Client (VS Code extension)
-
-Example cURL command to create a post:
-
-```bash
-curl -X POST http://localhost:3001/api/posts \
-  -F "title=My Eco Project" \
-  -F "description=Planted 10 trees in my neighborhood" \
-  -F "category=tree-planting" \
-  -F "author=EcoWarrior" \
-  -F "image=@/path/to/your/image.jpg"
+```js
+isGlob('abc/@(a).js', {strict: false});
+isGlob('abc/!(a).js', {strict: false});
+isGlob('abc/+(a).js', {strict: false});
+isGlob('abc/*(a).js', {strict: false});
+isGlob('abc/?(a).js', {strict: false});
+//=> true
 ```
 
-## Production Deployment
+**False**
 
-For production deployment:
+Escaped globs or extglobs return `false`:
 
-1. Set `NODE_ENV=production` in your environment
-2. Use a process manager like PM2
-3. Set up proper MongoDB connection (MongoDB Atlas recommended)
-4. Configure proper file storage (consider cloud storage for scalability)
-5. Add authentication and authorization
-6. Set up proper logging and monitoring
+```js
+isGlob('\\!foo.js', {strict: false});
+isGlob('\\*.js', {strict: false});
+isGlob('\\*\\*/abc.js', {strict: false});
+isGlob('abc/\\*.js', {strict: false});
+isGlob('abc/\\(aaa|bbb).js', {strict: false});
+isGlob('abc/\\[a-z].js', {strict: false});
+isGlob('abc/\\{a,b}.js', {strict: false});
+//=> false
+```
 
+## About
+
+<details>
+<summary><strong>Contributing</strong></summary>
+
+Pull requests and stars are always welcome. For bugs and feature requests, [please create an issue](../../issues/new).
+
+</details>
+
+<details>
+<summary><strong>Running Tests</strong></summary>
+
+Running and reviewing unit tests is a great way to get familiarized with a library and its API. You can install dependencies and run tests with the following command:
+
+```sh
+$ npm install && npm test
+```
+
+</details>
+
+<details>
+<summary><strong>Building docs</strong></summary>
+
+_(This project's readme.md is generated by [verb](https://github.com/verbose/verb-generate-readme), please don't edit the readme directly. Any changes to the readme must be made in the [.verb.md](.verb.md) readme template.)_
+
+To generate the readme, run the following command:
+
+```sh
+$ npm install -g verbose/verb#dev verb-generate-readme && verb
+```
+
+</details>
+
+### Related projects
+
+You might also be interested in these projects:
+
+* [assemble](https://www.npmjs.com/package/assemble): Get the rocks out of your socks! Assemble makes you fast at creating web projects… [more](https://github.com/assemble/assemble) | [homepage](https://github.com/assemble/assemble "Get the rocks out of your socks! Assemble makes you fast at creating web projects. Assemble is used by thousands of projects for rapid prototyping, creating themes, scaffolds, boilerplates, e-books, UI components, API documentation, blogs, building websit")
+* [base](https://www.npmjs.com/package/base): Framework for rapidly creating high quality, server-side node.js applications, using plugins like building blocks | [homepage](https://github.com/node-base/base "Framework for rapidly creating high quality, server-side node.js applications, using plugins like building blocks")
+* [update](https://www.npmjs.com/package/update): Be scalable! Update is a new, open source developer framework and CLI for automating updates… [more](https://github.com/update/update) | [homepage](https://github.com/update/update "Be scalable! Update is a new, open source developer framework and CLI for automating updates of any kind in code projects.")
+* [verb](https://www.npmjs.com/package/verb): Documentation generator for GitHub projects. Verb is extremely powerful, easy to use, and is used… [more](https://github.com/verbose/verb) | [homepage](https://github.com/verbose/verb "Documentation generator for GitHub projects. Verb is extremely powerful, easy to use, and is used on hundreds of projects of all sizes to generate everything from API docs to readmes.")
+
+### Contributors
+
+| **Commits** | **Contributor** |  
+| --- | --- |  
+| 47 | [jonschlinkert](https://github.com/jonschlinkert) |  
+| 5  | [doowb](https://github.com/doowb) |  
+| 1  | [phated](https://github.com/phated) |  
+| 1  | [danhper](https://github.com/danhper) |  
+| 1  | [paulmillr](https://github.com/paulmillr) |  
+
+### Author
+
+**Jon Schlinkert**
+
+* [GitHub Profile](https://github.com/jonschlinkert)
+* [Twitter Profile](https://twitter.com/jonschlinkert)
+* [LinkedIn Profile](https://linkedin.com/in/jonschlinkert)
+
+### License
+
+Copyright © 2019, [Jon Schlinkert](https://github.com/jonschlinkert).
+Released under the [MIT License](LICENSE).
+
+***
+
+_This file was generated by [verb-generate-readme](https://github.com/verbose/verb-generate-readme), v0.8.0, on March 27, 2019._
