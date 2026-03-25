@@ -1,206 +1,186 @@
-# is-glob [![NPM version](https://img.shields.io/npm/v/is-glob.svg?style=flat)](https://www.npmjs.com/package/is-glob) [![NPM monthly downloads](https://img.shields.io/npm/dm/is-glob.svg?style=flat)](https://npmjs.org/package/is-glob) [![NPM total downloads](https://img.shields.io/npm/dt/is-glob.svg?style=flat)](https://npmjs.org/package/is-glob) [![Build Status](https://img.shields.io/github/workflow/status/micromatch/is-glob/dev)](https://github.com/micromatch/is-glob/actions)
+# EcoQuest – Play, Learn, Save the Planet
 
-> Returns `true` if the given string looks like a glob pattern or an extglob pattern. This makes it easy to create code that only uses external modules like node-glob when necessary, resulting in much faster code execution and initialization time, and a better user experience.
+## 1. Project Overview
 
-Please consider following this project's author, [Jon Schlinkert](https://github.com/jonschlinkert), and consider starring the project to show your :heart: and support.
+**EcoQuest** is a gamified environmental education platform designed for schools and colleges. Embracing the motto **“Play, Learn, Save the Planet”**, EcoQuest aims to make environmental learning engaging and impactful for students.
 
-## Install
+- **Purpose:** Foster environmental awareness and action through interactive, game-based learning.
+- **Target Audience:** School and college students.
+- **Core Idea:** Students earn **GreenCoins** by completing eco-actions, quizzes, and participating in community drives. These coins can be redeemed for real or virtual rewards, encouraging ongoing engagement and positive behavior.
 
-Install with [npm](https://www.npmjs.com/):
+---
 
-```sh
-$ npm install --save is-glob
+## 2. Tech Stack
+
+- **Frontend:** React, Tailwind CSS, [ShadCN UI](https://ui.shadcn.com/) (for a minimal, modern design)
+- **Backend:** Node.js, Express
+- **Database:** MongoDB (stores users, progress, coins, quizzes, news)
+- **Authentication:** JWT-based login system
+- **Gamification:** Points, badges, leaderboards, GreenCoin wallet system
+- **News Integration:** Curated eco-news (mock DB for demo, API-ready for future)
+- **Deployment:**
+  - Frontend: Vercel
+  - Backend: Render/Heroku
+  - Database: MongoDB Atlas
+
+---
+
+## 3. User Flow Diagram
+
+```mermaid
+flowchart TD
+  A[User Registers/Logs In] --> B[Dashboard]
+  B --> C[Learn Modules & Quizzes] --> D[Earn GreenCoins]
+  D --> E[Wallet & Store] --> F[Redeem Rewards]
+  B --> G[EcoNews + Quick Quiz] --> D
+  B --> H[Community Drives] --> I[Leaderboard]
 ```
 
-You might also be interested in [is-valid-glob](https://github.com/jonschlinkert/is-valid-glob) and [has-glob](https://github.com/jonschlinkert/has-glob).
+---
 
-## Usage
+## 4. System Architecture
 
-```js
-var isGlob = require('is-glob');
+- **Frontend** communicates with **Backend** via REST APIs.
+- **Backend** manages authentication, quiz logic, coin transactions.
+- **MongoDB** stores user data, quiz bank, eco-news, and rewards.
+- **EcoBot** (optional chatbot) assists users with FAQs.
+
+```mermaid
+graph TD
+  U[User] --> F[React Frontend]
+  F --> B[Node.js Backend]
+  B --> DB[(MongoDB Database)]
+  B --> API[EcoNews API]
 ```
 
-### Default behavior
+---
 
-**True**
+## 5. Features
 
-Patterns that have glob characters or regex patterns will return `true`:
+- **Gamification:**
 
-```js
-isGlob('!foo.js');
-isGlob('*.js');
-isGlob('**/abc.js');
-isGlob('abc/*.js');
-isGlob('abc/(aaa|bbb).js');
-isGlob('abc/[a-z].js');
-isGlob('abc/{a,b}.js');
-//=> true
-```
+  - Points system for eco-actions, quizzes, and participation.
+  - GreenCoins as a virtual currency for rewards.
+  - Badges for milestones (e.g., quiz master, eco-warrior, community leader).
+  - Leaderboards (school, class, and global) to foster healthy competition.
+  - Streaks and daily/weekly challenges.
+  - Leveling system to unlock new content and privileges.
 
-Extglobs
+- **EcoNews:**
 
-```js
-isGlob('abc/@(a).js');
-isGlob('abc/!(a).js');
-isGlob('abc/+(a).js');
-isGlob('abc/*(a).js');
-isGlob('abc/?(a).js');
-//=> true
-```
+  - Curated real-world environmental news articles.
+  - Quick quizzes based on news to reinforce learning.
+  - Prevention tips and actionable advice with each news item.
+  - Bookmark and share news stories.
+  - News categories (climate, wildlife, pollution, etc.).
 
-**False**
+- **Wallet & Store:**
 
-Escaped globs or extglobs return `false`:
+  - GreenCoin wallet to track earnings and spending.
+  - Storefront to redeem coins for rewards (digital badges, certificates, eco-friendly products, event tickets).
+  - Transaction history and reward redemption log.
+  - Wishlist for desired rewards.
 
-```js
-isGlob('abc/\\@(a).js');
-isGlob('abc/\\!(a).js');
-isGlob('abc/\\+(a).js');
-isGlob('abc/\\*(a).js');
-isGlob('abc/\\?(a).js');
-isGlob('\\!foo.js');
-isGlob('\\*.js');
-isGlob('\\*\\*/abc.js');
-isGlob('abc/\\*.js');
-isGlob('abc/\\(aaa|bbb).js');
-isGlob('abc/\\[a-z].js');
-isGlob('abc/\\{a,b}.js');
-//=> false
-```
+- **Community Drives:**
 
-Patterns that do not have glob patterns return `false`:
+  - Join or organize eco-activities (tree planting, clean-ups, recycling drives).
+  - Event calendar and sign-up system.
+  - Points and badges for participation and leadership roles.
+  - Photo and report submission for completed drives.
+  - Community leaderboard for most active participants.
 
-```js
-isGlob('abc.js');
-isGlob('abc/def/ghi.js');
-isGlob('foo.js');
-isGlob('abc/@.js');
-isGlob('abc/+.js');
-isGlob('abc/?.js');
-isGlob();
-isGlob(null);
-//=> false
-```
+- **Journal:**
 
-Arrays are also `false` (If you want to check if an array has a glob pattern, use [has-glob](https://github.com/jonschlinkert/has-glob)):
+  - Personal eco-action log for daily/weekly reflections.
+  - Templates and prompts for guided journaling.
+  - Progress visualization (charts, streaks).
+  - Option to share journal entries with peers or mentors.
 
-```js
-isGlob(['**/*.js']);
-isGlob(['foo.js']);
-//=> false
-```
+- **Profile:**
 
-### Option strict
+  - User dashboard with progress tracking (points, coins, badges, rank).
+  - Achievement showcase (badges, certificates).
+  - History of completed modules, quizzes, and drives.
+  - Customizable avatar and profile details.
+  - Privacy settings and parental/teacher controls.
 
-When `options.strict === false` the behavior is less strict in determining if a pattern is a glob. Meaning that
-some patterns that would return `false` may return `true`. This is done so that matching libraries like [micromatch](https://github.com/micromatch/micromatch) have a chance at determining if the pattern is a glob or not.
+- **Quizzes & Learning Modules:**
 
-**True**
+  - Interactive modules on environmental topics (energy, waste, biodiversity, etc.).
+  - Multiple-choice, true/false, and scenario-based quizzes.
+  - Instant feedback and explanations for answers.
+  - Module completion certificates.
+  - Adaptive difficulty based on user performance.
 
-Patterns that have glob characters or regex patterns will return `true`:
+- **Notifications & Reminders:**
 
-```js
-isGlob('!foo.js', {strict: false});
-isGlob('*.js', {strict: false});
-isGlob('**/abc.js', {strict: false});
-isGlob('abc/*.js', {strict: false});
-isGlob('abc/(aaa|bbb).js', {strict: false});
-isGlob('abc/[a-z].js', {strict: false});
-isGlob('abc/{a,b}.js', {strict: false});
-//=> true
-```
+  - Push/email notifications for new challenges, news, and events.
+  - Reminders for streaks, upcoming drives, and reward redemption.
 
-Extglobs
+- **Admin & Teacher Tools:**
 
-```js
-isGlob('abc/@(a).js', {strict: false});
-isGlob('abc/!(a).js', {strict: false});
-isGlob('abc/+(a).js', {strict: false});
-isGlob('abc/*(a).js', {strict: false});
-isGlob('abc/?(a).js', {strict: false});
-//=> true
-```
+  - Dashboard for monitoring student progress and engagement.
+  - Ability to create custom challenges and quizzes.
+  - Analytics and reporting tools.
 
-**False**
+- **EcoBot (Optional):**
+  - AI-powered chatbot for eco-tips, FAQs, and guidance.
+  - Personalized learning recommendations.
 
-Escaped globs or extglobs return `false`:
+---
 
-```js
-isGlob('\\!foo.js', {strict: false});
-isGlob('\\*.js', {strict: false});
-isGlob('\\*\\*/abc.js', {strict: false});
-isGlob('abc/\\*.js', {strict: false});
-isGlob('abc/\\(aaa|bbb).js', {strict: false});
-isGlob('abc/\\[a-z].js', {strict: false});
-isGlob('abc/\\{a,b}.js', {strict: false});
-//=> false
-```
+## 6. Installation & Setup
 
-## About
+1. **Clone the repository:**
+   ```bash
+   git clone <repo-url>
+   cd eco-quest-forge-main
+   ```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Setup environment variables:**
+   - Create a `.env` file in the root directory.
+   - Add the following (replace with your values):
+     ```env
+     MONGODB_URI=your_mongodb_atlas_uri
+     JWT_SECRET=your_jwt_secret
+     # Add any API keys if needed
+     ```
+4. **Run the backend:**
+   ```bash
+   npm run server
+   ```
+5. **Run the frontend:**
+   ```bash
+   npm start
+   ```
+6. **Access the app:**
+   - Frontend: [http://localhost:3000](http://localhost:3000)
+   - Backend: [http://localhost:8080](http://localhost:8080)
 
-<details>
-<summary><strong>Contributing</strong></summary>
+---
 
-Pull requests and stars are always welcome. For bugs and feature requests, [please create an issue](../../issues/new).
+## 7. Future Enhancements
 
-</details>
+- Live eco-news integration via APIs (e.g., NewsAPI, GNews)
+- AI-powered EcoBot for personalized eco-tips and FAQs
+- Mobile app version (React Native or Flutter)
+- AR/VR-based eco-games for immersive learning
+- Integration with school management systems (LMS, SIS)
+- Real-time community drive tracking with geolocation
+- Social sharing and peer challenges
 
-<details>
-<summary><strong>Running Tests</strong></summary>
+---
 
-Running and reviewing unit tests is a great way to get familiarized with a library and its API. You can install dependencies and run tests with the following command:
+## 8. License & Contributors
 
-```sh
-$ npm install && npm test
-```
+- **License:** MIT
+- **Contributors:**
+  - [Your Team Name / Members]
+  - Special thanks to open-source libraries and the environmental education community.
 
-</details>
+---
 
-<details>
-<summary><strong>Building docs</strong></summary>
-
-_(This project's readme.md is generated by [verb](https://github.com/verbose/verb-generate-readme), please don't edit the readme directly. Any changes to the readme must be made in the [.verb.md](.verb.md) readme template.)_
-
-To generate the readme, run the following command:
-
-```sh
-$ npm install -g verbose/verb#dev verb-generate-readme && verb
-```
-
-</details>
-
-### Related projects
-
-You might also be interested in these projects:
-
-* [assemble](https://www.npmjs.com/package/assemble): Get the rocks out of your socks! Assemble makes you fast at creating web projects… [more](https://github.com/assemble/assemble) | [homepage](https://github.com/assemble/assemble "Get the rocks out of your socks! Assemble makes you fast at creating web projects. Assemble is used by thousands of projects for rapid prototyping, creating themes, scaffolds, boilerplates, e-books, UI components, API documentation, blogs, building websit")
-* [base](https://www.npmjs.com/package/base): Framework for rapidly creating high quality, server-side node.js applications, using plugins like building blocks | [homepage](https://github.com/node-base/base "Framework for rapidly creating high quality, server-side node.js applications, using plugins like building blocks")
-* [update](https://www.npmjs.com/package/update): Be scalable! Update is a new, open source developer framework and CLI for automating updates… [more](https://github.com/update/update) | [homepage](https://github.com/update/update "Be scalable! Update is a new, open source developer framework and CLI for automating updates of any kind in code projects.")
-* [verb](https://www.npmjs.com/package/verb): Documentation generator for GitHub projects. Verb is extremely powerful, easy to use, and is used… [more](https://github.com/verbose/verb) | [homepage](https://github.com/verbose/verb "Documentation generator for GitHub projects. Verb is extremely powerful, easy to use, and is used on hundreds of projects of all sizes to generate everything from API docs to readmes.")
-
-### Contributors
-
-| **Commits** | **Contributor** |  
-| --- | --- |  
-| 47 | [jonschlinkert](https://github.com/jonschlinkert) |  
-| 5  | [doowb](https://github.com/doowb) |  
-| 1  | [phated](https://github.com/phated) |  
-| 1  | [danhper](https://github.com/danhper) |  
-| 1  | [paulmillr](https://github.com/paulmillr) |  
-
-### Author
-
-**Jon Schlinkert**
-
-* [GitHub Profile](https://github.com/jonschlinkert)
-* [Twitter Profile](https://twitter.com/jonschlinkert)
-* [LinkedIn Profile](https://linkedin.com/in/jonschlinkert)
-
-### License
-
-Copyright © 2019, [Jon Schlinkert](https://github.com/jonschlinkert).
-Released under the [MIT License](LICENSE).
-
-***
-
-_This file was generated by [verb-generate-readme](https://github.com/verbose/verb-generate-readme), v0.8.0, on March 27, 2019._
+_EcoQuest – Inspiring the next generation of eco-heroes!_
